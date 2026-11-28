@@ -8,8 +8,47 @@ Regras gerais:
 - Mac: use Homebrew. Windows: use winget, e no PowerShell use `npm.cmd` e `npx.cmd` no lugar de `npm` e `npx`.
 - Nas pastas abaixo, `~` é a pasta do usuário (no Windows, `%USERPROFILE%`).
 - Se uma skill com o mesmo nome já existir em `~/.claude/skills`, pergunte antes de substituir.
+- No winget, acrescente sempre `--accept-package-agreements --accept-source-agreements` (sem isso ele pode parar esperando uma resposta que o aluno não vê).
+- No Windows, chame o Python pelo inicializador `py -3.12` (o comando `python` pode abrir a Microsoft Store).
+- **Se algum passo der erro, contorne e siga**: veja a seção "Se der problema" logo abaixo.
 - Nada deste pacote precisa de conta no GitHub: todos os repositórios são públicos.
 - **Nunca peça nem digite chaves de API, tokens ou senhas das contas de anúncio.** As skills trabalham com relatórios exportados, prints ou números que o aluno cola na conversa.
+
+## Se der problema: contorne e siga
+
+O aluno é leigo e não sabe resolver erro. Quem resolve é você. Regras:
+
+1. **Não pare na primeira falha.** Leia a mensagem de erro, descubra a causa e tente outro caminho. Use a tabela abaixo para os problemas conhecidos.
+2. **Explique em uma frase simples** o que aconteceu e o que você vai tentar ("o Windows bloqueou o comando por segurança; vou rodar de outro jeito, só para esta instalação").
+3. **Um passo travado não trava o resto.** Se algo não tiver solução depois de 2 ou 3 tentativas diferentes, anote, siga com os outros passos e, no relatório final, diga o que ficou faltando e o que o aluno pode fazer.
+4. **Nunca contorne mexendo em segurança de forma permanente** (desligar antivírus, mudar política do Windows para sempre, rodar tudo como administrador sem necessidade). Prefira soluções que valem só para aquele comando.
+5. **Comandos que fazem perguntas travam a instalação**, porque o aluno não vê a pergunta. Sempre use as opções que pulam perguntas (`-y`, `--yes`, `-e`, `--accept-package-agreements --accept-source-agreements` no winget).
+
+### Windows
+
+| Sintoma | Causa | O que fazer |
+|---|---|---|
+| `python` abre a Microsoft Store ou diz que não existe, mesmo depois de instalar | Atalho falso do Windows ("aliases de execução") | Use o inicializador `py -3.12` no lugar de `python`, ou o caminho completo `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`. Para os ambientes, crie com `py -3.12 -m venv <pasta>` e depois use sempre o Python de dentro do ambiente (`<pasta>\Scripts\python.exe`). |
+| Erro em vermelho dizendo que a execução de scripts está desabilitada (`npx.ps1`, `npm.ps1`, `install.ps1`) | Política de execução do PowerShell | Use `npm.cmd` e `npx.cmd`. Para um instalador `.ps1`, rode só aquele arquivo com `powershell -ExecutionPolicy Bypass -File .\install.ps1 ...`. Não mude a política do computador. |
+| Programa recém-instalado "não encontrado" | O terminal ainda não leu o novo caminho | Recarregue o caminho na mesma janela: `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`. Se ainda falhar, use o caminho completo do programa ou peça ao aluno para fechar e abrir o Claude. |
+| `winget` não existe | Windows antigo ou sem o "Instalador de Aplicativo" | Peça ao aluno para atualizar o "Instalador de Aplicativo" (App Installer) pela Microsoft Store, ou baixe os instaladores oficiais (nodejs.org, python.org, git-scm.com, gyan.dev para o FFmpeg). No instalador do Python, marque "Add python.exe to PATH". |
+| winget pede para aceitar termos e fica parado | Pergunta escondida | Repita com `--accept-package-agreements --accept-source-agreements`. |
+| A pasta criada na Área de Trabalho não aparece | A Área de Trabalho está dentro do OneDrive | Descubra o caminho real com `[Environment]::GetFolderPath('Desktop')` e crie a pasta lá. |
+| Comandos com `~`, `/` ou `$env:` falham | Você está rodando no Git Bash, não no PowerShell (ou o contrário) | Confira qual terminal está usando e adapte: no Git Bash, use `~` e `/c/Users/...`; no PowerShell, use `$env:USERPROFILE` e `\`. |
+| Download parado ou cortado no meio (modelos do Whisper, Earshot, torch) | Antivírus ou internet instável | Tente de novo; o pip e os modelos retomam. Se o antivírus bloquear, avise o aluno e peça para ele liberar só aquele arquivo, sem desligar o antivírus. |
+| Erro "Microsoft Visual C++ 14.0 is required" ou DLL faltando | Falta o Visual C++ Redistributable | `winget install --id Microsoft.VCRedist.2015+.x64 -e`, e confira se está usando o Python 3.12 (as versões mais novas às vezes não têm pacote pronto). |
+| Erro de caminho longo demais (`path too long`) | Limite antigo do Windows | Crie os ambientes em pastas curtas, direto na pasta do usuário, como já está nas instruções. |
+| Script `.sh` (de Mac/Linux) não roda | O Windows não tem bash por padrão | Rode com o Git Bash: `"C:\Program Files\Git\bin\bash.exe" caminho/do/script.sh`. |
+
+### Mac
+
+| Sintoma | Causa | O que fazer |
+|---|---|---|
+| `python3.12 -m venv` falha (`ensurepip`, `libexpat`, `pyexpat`) | Problema conhecido do Python do Homebrew em algumas versões do macOS | Instale o uv (`brew install uv`) e crie o ambiente com `uv venv --python 3.12 <pasta>`; instale os pacotes com `uv pip install --python <pasta>/bin/python <pacotes>`. |
+| Homebrew não instalado | Mac novo | O instalador do Homebrew pede a senha do Mac, e você não pode digitar senhas. Mostre ao aluno o comando oficial de brew.sh para ele colar no app Terminal, explique que a senha não aparece enquanto ele digita, e espere ele avisar que terminou. |
+| Janela pedindo para instalar as "Ferramentas de Linha de Comando" | O Mac precisa delas para o Git e o Homebrew | Peça ao aluno para clicar em Instalar e esperar terminar. |
+| `brew` não encontrado logo depois de instalar | O terminal ainda não conhece o caminho | Use `/opt/homebrew/bin/brew` (Macs com chip Apple) ou `/usr/local/bin/brew` (Macs Intel). |
+| Erro de permissão ao instalar com o brew | O Homebrew pertence a outro usuário do Mac | Explique ao aluno e use alternativas que não precisam do brew (uv para Python, instalador oficial do nodejs.org). |
 
 ## 1. Programas
 
@@ -37,8 +76,8 @@ Auditoria, planejamento, criação e acompanhamento de campanhas em 12 plataform
 1. Clone numa pasta temporária: `git clone https://github.com/AgriciDaniel/claude-ads.git`
 2. Dentro da pasta:
    - Mac: `bash install.sh --source=local`
-   - Windows (PowerShell): `.\install.ps1 -Source local`
-3. O instalador cria um ambiente de Python próprio e exige Python 3.11 ou 3.12. Se ele falhar por causa do Python, rode de novo só com as skills: `bash install.sh --source=local --no-deps` (Windows: `.\install.ps1 -Source local -NoDeps`) e avise o aluno de que as funções extras (captura de páginas e PDF do Claude Ads) ficaram de fora.
+   - Windows (PowerShell): `powershell -ExecutionPolicy Bypass -File .\install.ps1 -Source local` (o Bypass vale só para este comando)
+3. O instalador cria um ambiente de Python próprio e exige Python 3.11 ou 3.12. Se ele falhar por causa do Python, rode de novo só com as skills: `bash install.sh --source=local --no-deps` (Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1 -Source local -NoDeps`) e avise o aluno de que as funções extras (captura de páginas e PDF do Claude Ads) ficaram de fora.
 4. Apague a pasta temporária no fim.
 
 ## 4. Marketing Skills (Ryze)

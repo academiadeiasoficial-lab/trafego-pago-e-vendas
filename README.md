@@ -13,7 +13,7 @@ Sou iniciante: explique cada passo em português simples, me peça permissão an
 
 1. Descubra se meu computador é Mac ou Windows e use o caminho certo:
    - Mac: Homebrew (instale se faltar).
-   - Windows: winget, e no PowerShell use npm.cmd e npx.cmd.
+   - Windows: winget, e no PowerShell use npm.cmd e npx.cmd. Para o Python, use "py -3.12" (o comando "python" pode abrir a Microsoft Store).
 
 2. Confira e instale só o que faltar: Node.js LTS, Python 3.12 e Git.
 
@@ -24,6 +24,8 @@ Sou iniciante: explique cada passo em português simples, me peça permissão an
 5. No fim, me diga o que foi instalado, o que já estava instalado, se algo deu erro e como eu começo.
 
 Nunca me peça senhas ou chaves das minhas contas de anúncio.
+
+Se algum passo der erro, não pare: descubra a causa, tente outro caminho (o INSTALAR.md tem uma seção "Se der problema" com as soluções mais comuns) e siga com o resto. No fim, me diga o que ficou faltando, se algo ficou.
 ```
 
 ## Como usar
